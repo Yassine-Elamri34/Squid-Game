@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Squid Doll Scene Ultra</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --sky-1: #67c8fb;
+      --sky-2: #8fddff;
+      --sand: #e2cfaa;
+      --sand-2: #d9c091;
+      --hill-1: #5fc24f;
+      --hill-2: #76d65e;
+      --tree-brown: #77431f;
+      --tree-green: #42a83c;
+      --panel: rgba(11, 24, 38, 0.88);
+      --panel-border: rgba(255, 255, 255, 0.18);
+      --pink: #ff2a8f;
+      --green: #91ea78;
+      --red: #ff8c8c;
+      --player-green: #11a84c;
+      --guard-pink: #ff4d88;
+      --skin: #f2c4a6;
+      --hair: #4b2a18;
+      --orange: #f05f2f;
+      --yellow: #f2cb35;
+      --sock: #f5f5f5;
+      --shoe: #4c2b18;
+      --line: rgba(255, 255, 255, 0.72);
+      --shadow: 0 22px 44px rgba(0, 0, 0, 0.22);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(to bottom, var(--sky-1) 0%, var(--sky-2) 45%, var(--sand) 45%, var(--sand) 100%);
+    }
+
+    .scene {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255,255,255,0.18), transparent 18%),
+        radial-gradient(circle at 82% 14%, rgba(255,255,255,0.12), transparent 16%),
+        linear-gradient(to bottom, var(--sky-1) 0%, var(--sky-2) 45%, var(--sand) 45%, var(--sand) 100%);
+    }
+
+    .sun-glow {
+      position: absolute;
+      top: -10vmin;
+      right: -6vmin;
+      width: 38vmin;
+      height: 38vmin;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.18) 30%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+
+    .title {
+      position: absolute;
+      top: 2.2vmin;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 40;
+      user-select: none;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 5vw, 5.7rem);
+      letter-spacing: 0.16em;
+      color: var(--pink);
+      text-shadow: 0 8px 18px rgba(0,0,0,0.2);
+    }
+
+    .title p {
+      margin: 0.15em 0 0;
+      font-size: clamp(1rem, 2vw, 2.2rem);
+      font-weight: bold;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.96);
+      text-shadow: 0 5px 12px rgba(0,0,0,0.12);
+    }
+
+    .panel {
+      position: absolute;
+      left: 2rem;
+      top: 2rem;
+      z-index: 60;
+      width: min(370px, calc(100% - 4rem));
+      background: var(--panel);
+      color: #fff;
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      padding: 1rem 1rem 1.1rem;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .panel h2 {
+      margin: 0 0 0.7rem;
+      font-size: 1.35rem;
+    }
+
+    .panel p {
+      margin: 0 0 0.9rem;
+      line-height: 1.45;
+      color: rgba(255,255,255,0.86);
+      font-size: 0.98rem;
+    }
+
+    .button-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+
+    button {
+      border: none;
+      border-radius: 13px;
+      padding: 0.85rem 1rem;
+      font-size: 0.96rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.22s ease, filter 0.22s ease;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.14);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+
+    .btn-front { background: #ffd160; color: #2d1a00; }
+    .btn-back { background: #a0ec88; color: #123308; }
+    .btn-toggle { background: #f5c8db; color: #4b1830; }
+    .btn-green { background: #82eb72; color: #0d2c0a; }
+    .btn-red { background: #ff8181; color: #431010; }
+
+    .status-box {
+      margin-top: 0.4rem;
+      padding: 0.8rem 0.9rem;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .status-line {
+      margin: 0.3rem 0;
+      font-size: 1rem;
+      font-weight: bold;
+    }
+
+    .green-text { color: var(--green); }
+    .red-text { color: var(--red); }
+
+    .cloud {
+      position: absolute;
+      background: #eef3fb;
+      border-radius: 100px;
+      box-shadow: inset 0 -10px 0 rgba(132, 168, 255, 0.14);
+      z-index: 2;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud::before {
+      width: 42%;
+      height: 78%;
+      left: 12%;
+      top: -32%;
+    }
+
+    .cloud::after {
+      width: 36%;
+      height: 62%;
+      right: 10%;
+      top: -24%;
+    }
+
+    .cloud.c1 { width: 10vmin; height: 4.3vmin; left: 26%; top: 27%; }
+    .cloud.c2 { width: 14vmin; height: 5vmin; right: 12%; top: 18%; }
+    .cloud.c3 { width: 12vmin; height: 4.4vmin; left: 8%; top: 17%; opacity: 0.92; }
+    .cloud.c4 { width: 8vmin; height: 3.4vmin; right: 31%; top: 28%; opacity: 0.84; }
+
+    .hill {
+      position: absolute;
+      bottom: 18.5%;
+      border-radius: 50% 50% 0 0;
+      z-index: 2;
+    }
+
+    .hill.left { left: -6vmin; width: 24vmin; height: 11vmin; background: var(--hill-1); }
+    .hill.center { left: 25%; width: 18vmin; height: 7vmin; background: var(--hill-2); }
+    .hill.right { right: -4vmin; width: 22vmin; height: 11vmin; background: #63bc4a; }
+
+    .tree {
+      position: absolute;
+      bottom: 19.8%;
+      z-index: 3;
+    }
+
+    .tree .trunk {
+      width: 1.2vmin;
+      height: 9vmin;
+      background: var(--tree-brown);
+      border-radius: 10px;
+      margin: 0 auto;
+    }
+
+    .tree .top {
+      width: 5vmin;
+      height: 5vmin;
+      background: var(--tree-green);
+      border-radius: 50%;
+      margin: 0 auto -0.6vmin;
+    }
+
+    .tree.t1 { left: 6%; }
+    .tree.t2 { right: 9%; }
+
+    .arena-line {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 0.55vmin;
+      background: var(--line);
+      bottom: 18.4%;
+      z-index: 5;
+    }
+
+  .walker {
+  position: absolute;
+  bottom: 8%;
+  z-index: 9;
+}
+
+.walker.one {
+  left: 7%;
+}
+
+.walker.two {
+  left: 23%;
+  bottom: 12%;
+}
+
+.walker.three {
+  right: 18%;
+  bottom: 12%;
+}
+
+.walker.four {
+  right: 6%;
+  bottom: 4.8%;
+}
+
+    @keyframes walkOne {
+      0% { transform: translateX(0) scale(1); }
+      50% { transform: translateX(7vmin) scale(1); }
+      100% { transform: translateX(14vmin) scale(1); }
+    }
+
+    @keyframes walkTwo {
+      0% { transform: translateX(0) scale(0.74); }
+      50% { transform: translateX(8vmin) scale(0.74); }
+      100% { transform: translateX(15vmin) scale(0.74); }
+    }
+
+    @keyframes walkThree {
+      0% { transform: translateX(0) scale(0.78); }
+      50% { transform: translateX(-7vmin) scale(0.78); }
+      100% { transform: translateX(-13vmin) scale(0.78); }
+    }
+
+    @keyframes walkFour {
+      0% { transform: translateX(0) scale(1.18); }
+      50% { transform: translateX(-8vmin) scale(1.18); }
+      100% { transform: translateX(-16vmin) scale(1.18); }
+    }
+
+    .player {
+      position: relative;
+      width: 12vmin;
+      height: 20vmin;
+    }
+
+    .player .hair,
+    .player .head,
+    .player .body,
+    .player .arm,
+    .player .leg,
+    .player .foot,
+    .player .number {
+      position: absolute;
+    }
+
+    .player .body {
+      width: 7.5vmin;
+      height: 8.8vmin;
+      left: 2.2vmin;
+      top: 6.4vmin;
+      background: var(--player-green);
+      border-radius: 1.1vmin;
+      border: 0.5vmin solid #fff;
+      border-bottom-width: 0.7vmin;
+    }
+
+    .player .head {
+      width: 4.2vmin;
+      height: 4.2vmin;
+      left: 3.8vmin;
+      top: 2.6vmin;
+      background: #f1be93;
+      border-radius: 50%;
+      z-index: 2;
+    }
+
+    .player .hair {
+      width: 4.6vmin;
+      height: 2.5vmin;
+      left: 3.6vmin;
+      top: 2.25vmin;
+      background: #402515;
+      border-radius: 2.5vmin 2.5vmin 1.1vmin 1.1vmin;
+      z-index: 3;
+    }
+
+    .player.bluehair .hair {
+      background: #22243d;
+    }
+
+    .player.redhair .hair {
+      background: #8f331b;
+    }
+
+    .player .arm {
+      width: 1.25vmin;
+      height: 6vmin;
+      background: var(--player-green);
+      top: 7.2vmin;
+      border-radius: 1vmin;
+      transform-origin: top center;
+    }
+
+    
+    .player .arm.left { left: 1.3vmin; transform: rotate(22deg); }
+    .player .arm.right { right: 1.3vmin; transform: rotate(-24deg); animation-delay: 0.35s; }
+
+    .player .leg {
+      width: 1.6vmin;
+      height: 7vmin;
+      background: var(--player-green);
+      top: 14.5vmin;
+      border-radius: 1vmin;
+      transform-origin: top center;
+    }
+
+    
+    .player .leg.left { left: 3.45vmin; transform: rotate(10deg); }
+    .player .leg.right { right: 3.4vmin; transform: rotate(-10deg); animation-delay: 0.35s; }
+
+    .player .foot {
+      width: 2.65vmin;
+      height: 1.18vmin;
+      background: #fff;
+      border-radius: 1vmin;
+      bottom: -0.18vmin;
+    }
+
+    .player .foot.left { left: 2.5vmin; }
+    .player .foot.right { right: 2.45vmin; }
+
+    .player .number {
+      top: 8.8vmin;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #fff;
+      font-size: 1.9vmin;
+      font-weight: bold;
+      z-index: 4;
+    }
+
+   
+    .guard {
+      position: absolute;
+      bottom: 12%;
+      width: 7vmin;
+      height: 15vmin;
+      z-index: 7;
+      transform: scale(0.88);
+    }
+
+    .guard .head,
+    .guard .body,
+    .guard .arm,
+    .guard .leg,
+    .guard .mask-shape {
+      position: absolute;
+    }
+
+    .guard .body {
+      width: 4.6vmin;
+      height: 6.8vmin;
+      left: 1.2vmin;
+      top: 5.1vmin;
+      background: var(--guard-pink);
+      border-radius: 1vmin;
+    }
+
+    .guard .head {
+      width: 3.8vmin;
+      height: 3.8vmin;
+      left: 1.6vmin;
+      top: 1.8vmin;
+      background: #171717;
+      border-radius: 50%;
+      border: 0.18vmin solid #3b3b3b;
+    }
+
+    .guard .mask-shape {
+      left: 2.66vmin;
+      top: 3vmin;
+      width: 0.8vmin;
+      height: 0.8vmin;
+      border: 0.15vmin solid #fff;
+      transform: rotate(45deg);
+    }
+
+    .guard.circle .mask-shape {
+      border-radius: 50%;
+      transform: none;
+    }
+
+    .guard.triangle .mask-shape {
+      width: 0;
+      height: 0;
+      border-left: 0.45vmin solid transparent;
+      border-right: 0.45vmin solid transparent;
+      border-bottom: 0.8vmin solid #fff;
+      border-top: none;
+      left: 2.56vmin;
+      top: 2.95vmin;
+    }
+
+    .guard .arm {
+      width: 0.9vmin;
+      height: 4.6vmin;
+      background: var(--guard-pink);
+      top: 5.8vmin;
+      border-radius: 1vmin;
+    }
+
+    .guard .arm.left { left: 0.5vmin; transform: rotate(15deg); }
+    .guard .arm.right { right: 0.5vmin; transform: rotate(-15deg); }
+    .guard .leg { width: 1vmin; height: 4.5vmin; background: var(--guard-pink); bottom: 0; border-radius: 1vmin; }
+    .guard .leg.left { left: 2vmin; }
+    .guard .leg.right { right: 2vmin; }
+    .guard.g1 { left: 22%; transform: scale(0.8); }
+    .guard.g2 { left: 59%; transform: scale(0.76); }
+    .guard.g3 { right: 28%; transform: scale(0.78); }
+
+    .doll-area {
+      position: absolute;
+      left: 50%;
+      bottom: 17.8%;
+      transform: translateX(-50%);
+      width: 38vmin;
+      height: 63vmin;
+      z-index: 10;
+    }
+
+    .branch {
+      position: absolute;
+      background: #5c361d;
+      transform-origin: bottom center;
+      border-radius: 1vmin;
+    }
+
+    .branch.main { width: 1.4vmin; height: 26vmin; left: 18.5vmin; bottom: 9vmin; }
+    .branch.b1 { width: 1.1vmin; height: 13vmin; left: 16.7vmin; bottom: 25vmin; transform: rotate(-35deg); }
+    .branch.b2 { width: 1.1vmin; height: 14vmin; left: 20.3vmin; bottom: 24vmin; transform: rotate(32deg); }
+    .branch.b3 { width: 0.8vmin; height: 10vmin; left: 14vmin; bottom: 31vmin; transform: rotate(-62deg); }
+    .branch.b4 { width: 0.8vmin; height: 10vmin; left: 23vmin; bottom: 31vmin; transform: rotate(59deg); }
+    .branch.b5 { width: 0.7vmin; height: 7vmin; left: 12.8vmin; bottom: 37vmin; transform: rotate(-78deg); }
+    .branch.b6 { width: 0.7vmin; height: 7vmin; left: 24.2vmin; bottom: 37vmin; transform: rotate(76deg); }
+
+    .doll {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 20vmin;
+      height: 54vmin;
+      transform: translateX(-50%);
+      z-index: 12;
+    }
+
+    .doll .neck,
+    .doll .head-wrap,
+    .doll .head,
+    .doll .face,
+    .doll .hair-back,
+    .doll .hair-front,
+    .doll .bang-left,
+    .doll .bang-right,
+    .doll .eye,
+    .doll .nose,
+    .doll .mouth,
+    .doll .cheek,
+    .doll .body,
+    .doll .dress-top,
+    .doll .dress-skirt,
+    .doll .shirt,
+    .doll .arm,
+    .doll .hand,
+    .doll .leg,
+    .doll .sock,
+    .doll .shoe,
+    .doll .knee,
+    .doll .collar,
+    .doll .pupil,
+    .doll .ear,
+    .doll .pigtail,
+    .doll .ground-shadow {
+      position: absolute;
+    }
+
+    .doll .ground-shadow {
+      left: 50%;
+      bottom: -0.8vmin;
+      transform: translateX(-50%);
+      width: 19vmin;
+      height: 2.7vmin;
+      background: radial-gradient(circle, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0) 74%);
+      z-index: 0;
+    }
+
+    .doll .neck {
+      width: 1.9vmin;
+      height: 2.2vmin;
+      left: 50%;
+      top: 12.6vmin;
+      transform: translateX(-50%);
+      background: var(--skin);
+      z-index: 1;
+      border-radius: 0.8vmin;
+    }
+
+    .head-wrap {
+      left: 50%;
+      top: 3.3vmin;
+      width: 10.4vmin;
+      height: 11.8vmin;
+      transform: translateX(-50%);
+      transform-style: preserve-3d;
+      transition: transform 0.9s ease;
+      z-index: 8;
+    }
+
+    .doll.back .head-wrap {
+      transform: translateX(-50%) rotateY(180deg);
+    }
+    #bullet {
+  position: absolute;
+  width: 4px;
+  height: 0;
+  background: red;
+  left: 50%;
+  top: 30%;
+  transform-origin: top;
+  display: none;
+  z-index: 20;
+}
+
+.hit {
+  animation: hitFlash 0.3s;
+}
+
+@keyframes hitFlash {
+  0% { filter: brightness(1); }
+  50% { filter: brightness(3) drop-shadow(0 0 10px red); }
+  100% { filter: brightness(1); }
+}
+
+    .doll .head,
+    .doll .hair-back {
+      width: 10.4vmin;
+      height: 11.4vmin;
+      left: 0;
+      top: 0;
+      border-radius: 48% 48% 46% 46%;
+      backface-visibility: hidden;
+    }
+
+    .doll .face {
+      width: 8.9vmin;
+      height: 10vmin;
+      left: 0.75vmin;
+      top: 0.8vmin;
+      border-radius: 46% 46% 44% 44%;
+      background: var(--skin);
+      z-index: 2;
+    }
+
+    .doll .head {
+      background: transparent;
+      transform: rotateY(0deg);
+      z-index: 3;
+    }
+
+    .doll .hair-back {
+      background: var(--hair);
+      transform: rotateY(180deg);
+      box-shadow: inset 0 -0.8vmin 0 rgba(0,0,0,0.08);
+      z-index: 1;
+    }
+
+    .doll .hair-front {
+      width: 10vmin;
+      height: 4.6vmin;
+      left: 0.2vmin;
+      top: 0.2vmin;
+      background: var(--hair);
+      border-radius: 48% 48% 20% 20%;
+      z-index: 5;
+    }
+
+    .doll .bang-left,
+    .doll .bang-right {
+      width: 2.6vmin;
+      height: 4.8vmin;
+      top: 2.1vmin;
+      background: var(--hair);
+      z-index: 6;
+      border-radius: 0 0 1.4vmin 1.4vmin;
+    }
+
+    .doll .bang-left { left: 1.1vmin; transform: rotate(8deg); }
+    .doll .bang-right { right: 1.1vmin; transform: rotate(-8deg); }
+    .doll .ear { width: 1.1vmin; height: 1.8vmin; background: var(--skin); top: 5.4vmin; border-radius: 50%; z-index: 1; }
+    .doll .ear.left { left: 0.25vmin; }
+    .doll .ear.right { right: 0.25vmin; }
+    .doll .eye { width: 1.15vmin; height: 1.2vmin; top: 4.95vmin; background: #fff; border-radius: 50%; z-index: 7; border: 0.08vmin solid rgba(0,0,0,0.2); }
+    .doll .eye.left { left: 2.65vmin; }
+    .doll .eye.right { right: 2.65vmin; }
+    .doll .pupil { width: 0.56vmin; height: 0.56vmin; background: #111; border-radius: 50%; left: 0.27vmin; top: 0.35vmin; }
+    .doll .nose { width: 0.55vmin; height: 1vmin; left: 50%; top: 5.65vmin; transform: translateX(-50%); background: #ecb494; border-radius: 0.5vmin; z-index: 7; }
+    .doll .mouth { width: 2.3vmin; height: 1.15vmin; left: 50%; top: 7.1vmin; transform: translateX(-50%); background: #c8364f; border-radius: 0 0 1.5vmin 1.5vmin; z-index: 7; }
+    .doll .cheek { width: 1vmin; height: 0.7vmin; top: 6.3vmin; background: rgba(242,132,132,0.45); border-radius: 50%; z-index: 6; }
+    .doll .cheek.left { left: 1.85vmin; }
+    .doll .cheek.right { right: 1.85vmin; }
+    .doll .pigtail { width: 3.3vmin; height: 3.8vmin; top: 5.2vmin; background: var(--hair); border-radius: 50% 50% 40% 40%; z-index: 0; }
+    .doll .pigtail.left { left: -1.3vmin; }
+    .doll .pigtail.right { right: -1.3vmin; }
+
+    .doll .body {
+      width: 9.2vmin;
+      height: 15.8vmin;
+      left: 50%;
+      top: 13.6vmin;
+      transform: translateX(-50%);
+      z-index: 4;
+    }
+
+    .doll .shirt { width: 8.8vmin; height: 4.6vmin; left: 50%; top: 0; transform: translateX(-50%); background: var(--yellow); border-radius: 1.2vmin 1.2vmin 0.7vmin 0.7vmin; z-index: 2; }
+    .doll .collar { width: 1.6vmin; height: 1vmin; background: #fff; top: 1.8vmin; z-index: 3; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+    .doll .collar.left { left: 3vmin; transform: rotate(-18deg); }
+    .doll .collar.right { right: 3vmin; transform: rotate(18deg); }
+    .doll .dress-top { width: 7.7vmin; height: 4.6vmin; left: 50%; top: 2.8vmin; transform: translateX(-50%); background: var(--orange); z-index: 4; border-radius: 0.7vmin 0.7vmin 0.25vmin 0.25vmin; }
+    .doll .dress-skirt { width: 11.8vmin; height: 9vmin; left: 50%; top: 6.2vmin; transform: translateX(-50%); background: var(--orange); clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); z-index: 3; box-shadow: inset 0 -0.7vmin 0 rgba(0,0,0,0.09); }
+    .doll .arm { width: 1.55vmin; background: var(--skin); top: 16.3vmin; z-index: 2; border-radius: 1vmin; }
+    .doll .arm.left { height: 10.5vmin; left: 1.65vmin; transform: rotate(17deg); }
+    .doll .arm.right { height: 10.5vmin; right: 1.65vmin; transform: rotate(-17deg); }
+    .doll .hand { width: 1.75vmin; height: 1.75vmin; bottom: -0.6vmin; background: var(--skin); border-radius: 50%; }
+    .doll .leg { width: 2.2vmin; height: 13.8vmin; top: 28.4vmin; background: var(--skin); border-radius: 1.2vmin; z-index: 1; }
+    .doll .leg.left { left: 6.2vmin; }
+    .doll .leg.right { right: 6.2vmin; }
+    .doll .knee { width: 2.4vmin; height: 1.05vmin; background: rgba(221,170,140,0.65); left: -0.1vmin; top: 6.4vmin; border-radius: 1vmin; }
+    .doll .sock { width: 2.55vmin; height: 7.2vmin; bottom: 1.3vmin; left: -0.18vmin; background: var(--sock); border-radius: 0.6vmin; box-shadow: inset 0 -0.55vmin 0 rgba(160,160,160,0.18); }
+    .doll .shoe { width: 3.7vmin; height: 1.85vmin; bottom: 0; left: -0.62vmin; background: var(--shoe); border-radius: 1.2vmin 1.2vmin 0.7vmin 0.7vmin; }
+
+    .light-banner {
+      position: absolute;
+      right: 2rem;
+      top: 2rem;
+      z-index: 60;
+      min-width: 220px;
+      padding: 1rem 1.2rem;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: #fff;
+      background: rgba(11,24,38,0.86);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .light-banner .big {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 2rem;
+      letter-spacing: 0.08em;
+    }
+
+    .scene.green-light .light-banner .big { color: var(--green); }
+    .scene.red-light .light-banner .big { color: var(--red); }
+
+    @media (max-width: 980px) {
+      .panel {
+        left: 1rem;
+        top: 1rem;
+        width: calc(100% - 2rem);
+      }
+
+      .light-banner {
+        right: 1rem;
+        top: auto;
+        bottom: 1rem;
+      }
+
+      .title {
+        top: 12rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene green-light" id="scene">
+    <div class="sun-glow"></div>
+
+    <div class="panel">
+      <h2>Doll + Light Control</h2>
+      <p>This version is stronger visually and the green players walk only when the scene is on green light. When you switch to red light, they freeze immediately.</p>
+
+      <div class="button-grid">
+        <button class="btn-front" id="frontBtn">Face Front</button>
+        <button class="btn-back" id="backBtn">Turn Around</button>
+        <button class="btn-toggle" id="toggleBtn">Toggle Head</button>
+        <button class="btn-green" id="greenBtn">Green Light</button>
+        <button class="btn-red" id="redBtn">Red Light</button>
+      </div>
+
+      <div class="status-box">
+        <div class="status-line" id="headStatus">Head: Turned around</div>
+        <div class="status-line green-text" id="lightStatus">Light: Green</div>
+        <div class="status-line" id="moveStatus">Players: Walking</div>
+      </div>
+    </div>
+
+    <div class="light-banner">
+      Current State
+      <span class="big" id="bannerText">GREEN LIGHT</span>
+    </div>
+
+    <div class="title">
+      <h1>SQUID GAME</h1>
+      <p>THE FINAL GAMES</p>
+    </div>
+
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="cloud c4"></div>
+
+    <div class="hill left"></div>
+    <div class="hill center"></div>
+    <div class="hill right"></div>
+
+    <div class="tree t1"><div class="top"></div><div class="trunk"></div></div>
+    <div class="tree t2"><div class="top"></div><div class="trunk"></div></div>
+
+    <div class="arena-line"></div>
+
+    <div class="guard circle g1">
+      <div class="head"></div>
+      <div class="mask-shape"></div>
+      <div class="body"></div>
+      <div class="arm left"></div>
+      <div class="arm right"></div>
+      <div class="leg left"></div>
+      <div class="leg right"></div>
+    </div>
+
+    <div class="guard triangle g2">
+      <div class="head"></div>
+      <div class="mask-shape"></div>
+      <div class="body"></div>
+      <div class="arm left"></div>
+      <div class="arm right"></div>
+      <div class="leg left"></div>
+      <div class="leg right"></div>
+    </div>
+
+    <div class="guard circle g3">
+      <div class="head"></div>
+      <div class="mask-shape"></div>
+      <div class="body"></div>
+      <div class="arm left"></div>
+      <div class="arm right"></div>
+      <div class="leg left"></div>
+      <div class="leg right"></div>
+    </div>
+
+    <div class="walker one">
+      <div class="player">
+        <div class="hair"></div>
+        <div class="head"></div>
+        <div class="body"></div>
+        <div class="arm left"></div>
+        <div class="arm right"></div>
+        <div class="leg left"><div class="foot left"></div></div>
+        <div class="leg right"><div class="foot right"></div></div>
+        <div class="number">244</div>
+      </div>
+    </div>
+
+    <div class="walker two">
+      <div class="player">
+        <div class="hair"></div>
+        <div class="head"></div>
+        <div class="body"></div>
+        <div class="arm left"></div>
+        <div class="arm right"></div>
+        <div class="leg left"><div class="foot left"></div></div>
+        <div class="leg right"><div class="foot right"></div></div>
+        <div class="number">43</div>
+      </div>
+    </div>
+
+    <div class="walker three">
+      <div class="player redhair">
+        <div class="hair"></div>
+        <div class="head"></div>
+        <div class="body"></div>
+        <div class="arm left"></div>
+        <div class="arm right"></div>
+        <div class="leg left"><div class="foot left"></div></div>
+        <div class="leg right"><div class="foot right"></div></div>
+        <div class="number">162</div>
+      </div>
+    </div>
+
+    <div class="walker four">
+      <div class="player bluehair">
+        <div class="hair"></div>
+        <div class="head"></div>
+        <div class="body"></div>
+        <div class="arm left"></div>
+        <div class="arm right"></div>
+        <div class="leg left"><div class="foot left"></div></div>
+        <div class="leg right"><div class="foot right"></div></div>
+        <div class="number">003</div>
+      </div>
+    </div>
+
+    <div class="doll-area">
+      <div class="branch main"></div>
+      <div class="branch b1"></div>
+      <div class="branch b2"></div>
+      <div class="branch b3"></div>
+      <div class="branch b4"></div>
+      <div class="branch b5"></div>
+      <div class="branch b6"></div>
+
+      <div class="doll back" id="doll">
+        <div class="ground-shadow"></div>
+        <div class="neck"></div>
+
+        <div class="head-wrap">
+          <div class="hair-back"></div>
+          <div class="head">
+            <div class="face"></div>
+            <div class="ear left"></div>
+            <div class="ear right"></div>
+            <div class="hair-front"></div>
+            <div class="bang-left"></div>
+            <div class="bang-right"></div>
+            <div class="pigtail left"></div>
+            <div class="pigtail right"></div>
+            <div class="eye left"><div class="pupil"></div></div>
+            <div class="eye right"><div class="pupil"></div></div>
+            <div class="nose"></div>
+            <div class="mouth"></div>
+            <div class="cheek left"></div>
+            <div class="cheek right"></div>
+          </div>
+        </div>
+        <div id="bullet"></div>
+
+        <div class="arm left"><div class="hand"></div></div>
+        <div class="arm right"><div class="hand"></div></div>
+
+        <div class="body">
+          <div class="shirt"></div>
+          <div class="collar left"></div>
+          <div class="collar right"></div>
+          <div class="dress-top"></div>
+          <div class="dress-skirt"></div>
+        </div>
+
+        <div class="leg left">
+          <div class="knee"></div>
+          <div class="sock"></div>
+          <div class="shoe"></div>
+        </div>
+
+        <div class="leg right">
+          <div class="knee"></div>
+          <div class="sock"></div>
+          <div class="shoe"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+
+const socket = new WebSocket("ws://localhost:8765");
+
+socket.onmessage = function(event) {
+  const data = JSON.parse(event.data);
+
+  // Sync light with Python
+  if (data.light === "green") {
+    setGreenLight();
+  } else {
+    setRedLight();
+  }
+
+  // If player moved during RED → kill
+  if (data.status === "dead") {
+    killRandomPlayer();
+  }
+};
+
+function killRandomPlayer() {
+  const alive = walkerData.filter(w => !w.dead);
+  if (alive.length === 0) return;
+
+  const random = alive[Math.floor(Math.random() * alive.length)];
+  random.dead = true;
+
+  const player = random.el.querySelector(".player");
+
+  // 🔫 SHOOT EFFECT
+  shootPlayer(random);
+
+  // 💥 HIT FLASH
+  player.classList.add("hit");
+
+  // 💀 FALL
+  setTimeout(() => {
+    player.style.opacity = "0.3";
+    player.style.transform += " rotate(90deg)";
+  }, 150);
+
+  random.speed = 0;
+
+  console.log("SHOT 💥");
+}
+function shootPlayer(walker) {
+  const bullet = document.getElementById("bullet");
+
+  const playerRect = walker.el.getBoundingClientRect();
+  const sceneRect = scene.getBoundingClientRect();
+
+  const startX = sceneRect.width / 2;
+  const startY = 0;
+
+  const endX = playerRect.left - sceneRect.left + playerRect.width / 2;
+  const endY = playerRect.top - sceneRect.top;
+
+  const dx = endX - startX;
+  const dy = endY - startY;
+  const distance = Math.sqrt(dx * dx + dy * dy);
+
+  const angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+
+  bullet.style.left = startX + "px";
+  bullet.style.top = startY + "px";
+  bullet.style.height = distance + "px";
+  bullet.style.transform = `rotate(${angle}deg)`;
+  bullet.style.display = "block";
+
+  // Hide after shot
+  setTimeout(() => {
+    bullet.style.display = "none";
+  }, 150);
+}
+
+
+
+
+
+
+
+
+  const scene = document.getElementById("scene");
+  const doll = document.getElementById("doll");
+  const bannerText = document.getElementById("bannerText");
+  const headStatus = document.getElementById("headStatus");
+  const lightStatus = document.getElementById("lightStatus");
+  const moveStatus = document.getElementById("moveStatus");
+
+  const frontBtn = document.getElementById("frontBtn");
+  const backBtn = document.getElementById("backBtn");
+  const toggleBtn = document.getElementById("toggleBtn");
+  const greenBtn = document.getElementById("greenBtn");
+  const redBtn = document.getElementById("redBtn");
+
+  const walkers = Array.from(document.querySelectorAll(".walker"));
+
+  const walkerData = [
+    {
+      el: walkers[0],
+      baseScale: 1,
+      x: 0,
+      minX: 0,
+      maxX: 220,
+      speed: 0.7,
+      direction: 1,
+      stepTime: 0,
+      stride: 14,
+      dead: false
+    },
+    {
+      el: walkers[1],
+      baseScale: 0.74,
+      x: 0,
+      minX: 0,
+      maxX: 230,
+      speed: 0.9,
+      direction: 1,
+      stepTime: 0,
+      stride: 16,
+      dead: false
+    },
+    {
+      el: walkers[2],
+      baseScale: 0.78,
+      x: 0,
+      minX: -220,
+      maxX: 0,
+      speed: 0.85,
+      direction: -1,
+      stepTime: 0,
+      stride: 15,
+      dead: false
+    },
+    {
+      el: walkers[3],
+      baseScale: 1.18,
+      x: 0,
+      minX: -260,
+      maxX: 0,
+      speed: 0.75,
+      direction: -1,
+      stepTime: 0,
+      stride: 18,
+      dead: false
+    }
+  ];
+
+  let currentLight = "green";
+  let running = true;
+  let lastTime = performance.now();
+
+  function setHeadFront() {
+    doll.classList.remove("back");
+    headStatus.textContent = "Head: Facing front";
+  }
+
+  function setHeadBack() {
+    doll.classList.add("back");
+    headStatus.textContent = "Head: Turned around";
+  }
+
+  function toggleHead() {
+    doll.classList.toggle("back");
+    headStatus.textContent = doll.classList.contains("back")
+      ? "Head: Turned around"
+      : "Head: Facing front";
+  }
+
+  function setWalkerTransform(walker, y = 0) {
+    walker.el.style.transform = `translateX(${walker.x}px) translateY(${y}px) scale(${walker.baseScale})`;
+  }
+
+  function setFrozenPose(walker) {
+    const player = walker.el.querySelector(".player");
+    const leftArm = walker.el.querySelector(".arm.left");
+    const rightArm = walker.el.querySelector(".arm.right");
+    const leftLeg = walker.el.querySelector(".leg.left");
+    const rightLeg = walker.el.querySelector(".leg.right");
+
+    setWalkerTransform(walker, 0);
+
+    leftArm.style.transform = "rotate(18deg)";
+    rightArm.style.transform = "rotate(-18deg)";
+    leftLeg.style.transform = "rotate(10deg)";
+    rightLeg.style.transform = "rotate(-10deg)";
+
+    if (player) {
+      player.style.filter = "none";
+    }
+  }
+
+  function setWalkingPose(walker) {
+    const player = walker.el.querySelector(".player");
+    const leftArm = walker.el.querySelector(".arm.left");
+    const rightArm = walker.el.querySelector(".arm.right");
+    const leftLeg = walker.el.querySelector(".leg.left");
+    const rightLeg = walker.el.querySelector(".leg.right");
+
+    const pose = Math.sin(walker.stepTime) * walker.stride;
+    const bob = Math.abs(Math.sin(walker.stepTime)) * 4;
+
+    setWalkerTransform(walker, -bob);
+
+    leftArm.style.transform = `rotate(${18 + pose * 0.9}deg)`;
+    rightArm.style.transform = `rotate(${-18 - pose * 0.9}deg)`;
+    leftLeg.style.transform = `rotate(${10 - pose}deg)`;
+    rightLeg.style.transform = `rotate(${-10 + pose}deg)`;
+
+    if (player) {
+      player.style.filter = "drop-shadow(0 8px 12px rgba(0,0,0,0.08))";
+    }
+  }
+
+  function freezeAllWalkers() {
+    walkerData.forEach((walker) => {
+      setFrozenPose(walker);
+    });
+  }
+
+ function updateWalkers(delta) {
+  walkerData.forEach((walker) => {
+
+    if (walker.dead) return; // 🚨 IMPORTANT
+
+    walker.x += walker.speed * walker.direction * delta * 0.06;
+
+    if (walker.x >= walker.maxX) {
+      walker.x = walker.maxX;
+      walker.direction = -1;
+    }
+
+    if (walker.x <= walker.minX) {
+      walker.x = walker.minX;
+      walker.direction = 1;
+    }
+
+    walker.stepTime += delta * 0.012;
+    setWalkingPose(walker);
+  });
+}
+
+  function setGreenLight() {
+    currentLight = "green";
+    running = true;
+
+    scene.classList.remove("red-light");
+    scene.classList.add("green-light");
+
+    bannerText.textContent = "GREEN LIGHT";
+    lightStatus.textContent = "Light: Green";
+    lightStatus.classList.remove("red-text");
+    lightStatus.classList.add("green-text");
+    moveStatus.textContent = "Players: Walking";
+
+    setHeadBack();
+  }
+
+  function setRedLight() {
+    currentLight = "red";
+    running = false;
+
+    scene.classList.remove("green-light");
+    scene.classList.add("red-light");
+
+    bannerText.textContent = "RED LIGHT";
+    lightStatus.textContent = "Light: Red";
+    lightStatus.classList.remove("green-text");
+    lightStatus.classList.add("red-text");
+    moveStatus.textContent = "Players: Fully Stopped";
+
+    setHeadFront();
+    freezeAllWalkers();
+  }
+
+  function animate(now) {
+    const delta = now - lastTime;
+    lastTime = now;
+
+    if (running && currentLight === "green") {
+      updateWalkers(delta);
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  frontBtn.addEventListener("click", setHeadFront);
+  backBtn.addEventListener("click", setHeadBack);
+  toggleBtn.addEventListener("click", toggleHead);
+  greenBtn.addEventListener("click", setGreenLight);
+  redBtn.addEventListener("click", setRedLight);
+
+  freezeAllWalkers();
+  setGreenLight();
+  requestAnimationFrame(animate);
+</script>
+</body>
+</html>
